@@ -1,8 +1,6 @@
 package com.emoulgen.carmpgpredictionapp.ui.screens
 
-import android.content.Context
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -21,40 +19,27 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.unit.dp
-import com.emoulgen.carmpgpredictionapp.data.Features
-import com.emoulgen.carmpgpredictionapp.predictions.CarMileagePredictor
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavController
+import com.emoulgen.carmpgpredictionapp.data.getCarRecommendation
+import com.emoulgen.carmpgpredictionapp.ui.navigation.Screen
 import com.emoulgen.carmpgpredictionapp.ui.theme.Typography
 
 @Composable
-fun CarMileagePredictorScreen(context: Context? = null) {
-
-    // variables (state management)
-    var validationErrors by remember { mutableStateOf(emptyList<String>()) }
-
-    // default car features
-    var features by remember { mutableStateOf(Features()) }
-
-    val appContext = context ?: LocalContext.current.applicationContext
-    
-    val predictor = remember { CarMileagePredictor(appContext) }
-    
-    var predictionResults by remember { mutableStateOf<Float?>(null) }
-    var isLoading by remember { mutableStateOf(false) }
-
+fun CarMileagePredictorScreen(
+    navController: NavController,
+    viewModel: CarMileagePredictorViewModel = viewModel()
+) {
+    val history by viewModel.predictionHistory.collectAsStateWithLifecycle()
     Surface(
         modifier = Modifier
             .fillMaxSize()
@@ -93,55 +78,57 @@ fun CarMileagePredictorScreen(context: Context? = null) {
                 )
             }
 
-            // input form
             CarFeaturesForm(
-                features = features,
-                validationErrors = validationErrors
-            ) {
-                features = it
-            }
+                features = viewModel.features,
+                validationErrors = viewModel.validationErrors,
+                onFeaturesChanged = viewModel::updateFeatures
+            )
 
             Spacer(Modifier.height(8.dp))
 
-            // predict button
             Button(
                 modifier = Modifier.fillMaxWidth(),
-                onClick = {
-                    val validation = predictor.validateFeatures(features)
-                    validationErrors = validation.errorMessage
-                    
-                    if (validation.isValid){
-                        isLoading = true
-                        predictionResults = predictor.predictMileage(features)
-                        isLoading = false
-                    }
-                },
-                enabled = !isLoading
+                onClick = { viewModel.predict() },
+                enabled = !viewModel.isLoading
             ) {
-                if (isLoading){
+                if (viewModel.isLoading) {
                     CircularProgressIndicator(
                         modifier = Modifier.size(16.dp),
                         color = MaterialTheme.colorScheme.onPrimary
                     )
-
                     Spacer(Modifier.width(8.dp))
-
                     Text("Predicting...")
                 } else {
                     Text("Predict the mileage")
                 }
             }
 
-            predictionResults?.let { result ->
+            viewModel.predictionResult?.let { result ->
                 PredictionResultCard(result)
+
+                FuelInsightsCard(
+                    mpg = result,
+                    milesPerYear = viewModel.milesPerYear,
+                    fuelPricePerGallon = viewModel.fuelPricePerGallon,
+                    onMilesChanged = viewModel::updateMilesPerYear,
+                    onPriceChanged = viewModel::updateFuelPrice
+                )
+
+                val recommendation = getCarRecommendation(
+                    result,
+                    viewModel.features.origin1,
+                    viewModel.features.origin2,
+                    viewModel.features.origin3
+                )
+                CarRecommendationCard(
+                    recommendation = recommendation,
+                    onCarSelected = { car ->
+                        navController.navigate(Screen.CarDetail.createRoute(car.name))
+                    }
+                )
             }
 
+            PredictionHistoryList(records = history)
         }
     }
-}
-
-@Preview
-@Composable
-fun CarMileagePredictorScreenPreview() {
-    CarMileagePredictorScreen()
 }

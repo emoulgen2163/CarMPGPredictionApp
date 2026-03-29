@@ -50,7 +50,8 @@ fun CarFeaturesForm(features: Features, validationErrors: List<String>, onFeatur
             FeatureTextField(
                 label = "Cylinders",
                 value = features.cylinders.toString(),
-                placeholder = "4, 6, 8"
+                placeholder = "4, 6, 8",
+                hint = "Range: 3 – 8"
             ) {
                 onFeaturesChanged(features.copy(cylinders = it.toFloatOrNull() ?: 6f))
             }
@@ -58,7 +59,8 @@ fun CarFeaturesForm(features: Features, validationErrors: List<String>, onFeatur
             FeatureTextField(
                 label = "Displacement",
                 value = features.displacement.toString(),
-                placeholder = "100, 150, 200"
+                placeholder = "100, 150, 200",
+                hint = "Range: 68 – 455 cu in"
             ) {
                 onFeaturesChanged(features.copy(displacement = it.toFloatOrNull() ?: 155f))
             }
@@ -66,23 +68,26 @@ fun CarFeaturesForm(features: Features, validationErrors: List<String>, onFeatur
             FeatureTextField(
                 label = "Horsepower",
                 value = features.horsepower.toString(),
-                placeholder = "100, 150, 200"
+                placeholder = "100, 150, 200",
+                hint = "Range: 46 – 230 hp"
             ) {
                 onFeaturesChanged(features.copy(horsepower = it.toFloatOrNull() ?: 93f))
             }
 
             FeatureTextField(
-                label = "Acceleration (0 - 60s)",
+                label = "Acceleration (0 – 60 mph)",
                 value = features.acceleration.toString(),
-                placeholder = "5, 10, 15"
+                placeholder = "5, 10, 15",
+                hint = "Range: 8 – 25 sec"
             ) {
                 onFeaturesChanged(features.copy(acceleration = it.toFloatOrNull() ?: 15f))
             }
 
             FeatureTextField(
-                label = "Model Year (70 - 82)",
+                label = "Model Year",
                 value = features.modelYear.toString(),
-                placeholder = "76"
+                placeholder = "76",
+                hint = "Range: 70 – 82  (1970s–80s dataset)"
             ) {
                 onFeaturesChanged(features.copy(modelYear = it.toFloatOrNull() ?: 70f))
             }
@@ -90,7 +95,8 @@ fun CarFeaturesForm(features: Features, validationErrors: List<String>, onFeatur
             FeatureTextField(
                 label = "Weight",
                 value = features.weight.toString(),
-                placeholder = "2500"
+                placeholder = "2500",
+                hint = "Range: 1,613 – 5,140 lbs"
             ) {
                 onFeaturesChanged(features.copy(weight = it.toFloatOrNull() ?: 2500f))
             }
@@ -157,8 +163,13 @@ fun CarFeaturesForm(features: Features, validationErrors: List<String>, onFeatur
 }
 
 @Composable
-fun FeatureTextField(label: String, value: String, placeholder: String, onValueChange: (String) -> Unit) {
-
+fun FeatureTextField(
+    label: String,
+    value: String,
+    placeholder: String,
+    hint: String = "",
+    onValueChange: (String) -> Unit
+) {
     Column(Modifier.fillMaxWidth()) {
 
         Text(
@@ -175,10 +186,12 @@ fun FeatureTextField(label: String, value: String, placeholder: String, onValueC
             singleLine = true,
             placeholder = { Text(placeholder) },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-            colors = TextFieldDefaults.colors()
+            colors = TextFieldDefaults.colors(),
+            supportingText = if (hint.isNotEmpty()) {
+                { Text(hint, style = Typography.labelSmall, color = colorScheme.onSurfaceVariant) }
+            } else null
         )
     }
-    
 }
 
 @Composable
