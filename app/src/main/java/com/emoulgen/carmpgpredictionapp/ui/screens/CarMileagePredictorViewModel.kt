@@ -7,8 +7,8 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.emoulgen.carmpgpredictionapp.data.AppDatabase
-import com.emoulgen.carmpgpredictionapp.data.Features
 import com.emoulgen.carmpgpredictionapp.data.PredictionRecord
+import com.emoulgen.carmpgpredictionapp.domain.model.Features
 import com.emoulgen.carmpgpredictionapp.predictions.CarMileagePredictor
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.SharingStarted

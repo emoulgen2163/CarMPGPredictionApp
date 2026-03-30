@@ -1,8 +1,8 @@
 package com.emoulgen.carmpgpredictionapp.predictions
 
 import android.content.Context
-import com.emoulgen.carmpgpredictionapp.data.Features
-import com.emoulgen.carmpgpredictionapp.data.ValidateResults
+import com.emoulgen.carmpgpredictionapp.domain.model.Features
+import com.emoulgen.carmpgpredictionapp.domain.model.ValidateResults
 import org.tensorflow.lite.DataType
 import org.tensorflow.lite.Interpreter
 import org.tensorflow.lite.support.tensorbuffer.TensorBuffer
@@ -89,7 +89,6 @@ class CarMileagePredictor(context: Context) {
                 features.origin2,
                 features.origin3
             )
-
 
             // features with scaling (x - mean) / std
             val featuresWithScaling = floatArrayOf(

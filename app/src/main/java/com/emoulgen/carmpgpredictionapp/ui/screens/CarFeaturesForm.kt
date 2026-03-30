@@ -26,7 +26,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.emoulgen.carmpgpredictionapp.data.Features
+import com.emoulgen.carmpgpredictionapp.domain.model.Features
 import com.emoulgen.carmpgpredictionapp.ui.theme.Typography
 
 @Composable
